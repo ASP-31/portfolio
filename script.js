@@ -1,39 +1,25 @@
-// Intersection Observer for scroll animations
-document.addEventListener("DOMContentLoaded", () => {
-  const faders = document.querySelectorAll(".fade-in");
+// Mobile navigation toggle
+const navToggle = document.getElementById('nav-toggle');
+const navMenu = document.getElementById('nav-menu');
 
-  const appearOptions = {
-      threshold: 0.15,
-      rootMargin: "0px 0px -50px 0px"
-  };
+if (navToggle && navMenu) {
+    const setOpen = (open) => {
+        navMenu.classList.toggle('open', open);
+        navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        navToggle.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
+    };
 
-  const appearOnScroll = new IntersectionObserver(function(
-      entries,
-      appearOnScroll
-  ) {
-      entries.forEach(entry => {
-          if (!entry.isIntersecting) {
-              return;
-          } else {
-              entry.target.classList.add("visible");
-              appearOnScroll.unobserve(entry.target);
-          }
-      });
-  }, appearOptions);
+    navToggle.addEventListener('click', () => {
+        setOpen(!navMenu.classList.contains('open'));
+    });
 
-  faders.forEach(fader => {
-      appearOnScroll.observe(fader);
-  });
-  
-  // Subtle interactive parallax effect for background orbs
-  const orb1 = document.querySelector('.orb-1');
-  const orb2 = document.querySelector('.orb-2');
-  
-  document.addEventListener('mousemove', (e) => {
-      const x = e.clientX / window.innerWidth;
-      const y = e.clientY / window.innerHeight;
-      
-      orb1.style.transform = `translate(${x * 30}px, ${y * 30}px)`;
-      orb2.style.transform = `translate(${-x * 30}px, ${-y * 30}px)`;
-  });
-});
+    navMenu.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', () => setOpen(false));
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+            setOpen(false);
+        }
+    });
+}
