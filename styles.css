@@ -701,10 +701,8 @@ textarea:focus-visible {
    Additions for the current content on the 3D layout
    --------------------------------------------------------- */
 
-html {
-    scroll-behavior: smooth;
-}
-
+/* Anchor positioning is handled in JS (Lenis) so native smooth scrolling
+   does not fight the smooth-scroll engine. */
 section[id] {
     scroll-margin-top: 110px;
 }

@@ -8,25 +8,33 @@ const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)
 // --------------------------------------------------------
 // Smooth Scroll Setup (Lenis)
 // --------------------------------------------------------
+let lenis = null;
+
 if (!prefersReducedMotion && typeof Lenis !== 'undefined') {
-    const lenis = new Lenis({
-        duration: 1.2,
+    lenis = new Lenis({
+        duration: 1,
         easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
         orientation: 'vertical',
         gestureOrientation: 'vertical',
         smoothWheel: true,
         wheelMultiplier: 1,
-        touchMultiplier: 2,
         infinite: false,
     });
 
-    lenis.on('scroll', ScrollTrigger.update);
-
-    gsap.ticker.add((time) => {
-        lenis.raf(time * 1000);
-    });
-
-    gsap.ticker.lagSmoothing(0);
+    if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
+        lenis.on('scroll', ScrollTrigger.update);
+        gsap.ticker.add((time) => {
+            lenis.raf(time * 1000);
+        });
+        gsap.ticker.lagSmoothing(0);
+    } else {
+        // No GSAP: drive Lenis with its own animation frame loop.
+        const raf = (time) => {
+            lenis.raf(time);
+            requestAnimationFrame(raf);
+        };
+        requestAnimationFrame(raf);
+    }
 }
 
 // --------------------------------------------------------
@@ -117,6 +125,17 @@ if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined' && !pref
             duration: 0.8,
             ease: "power3.out"
         });
+    });
+
+    // Recalculate trigger positions once fonts/layout settle and on resize.
+    window.addEventListener('load', () => ScrollTrigger.refresh());
+    if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => ScrollTrigger.refresh());
+    }
+    let refreshTimer = null;
+    window.addEventListener('resize', () => {
+        clearTimeout(refreshTimer);
+        refreshTimer = setTimeout(() => ScrollTrigger.refresh(), 150);
     });
 }
 
@@ -389,3 +408,29 @@ if (navbar && navToggle) {
         });
     });
 }
+
+// --------------------------------------------------------
+// In-page links: one scroll path (Lenis when available, native otherwise)
+// --------------------------------------------------------
+document.querySelectorAll('a[href^="#"]').forEach(link => {
+    link.addEventListener('click', (event) => {
+        const selector = link.getAttribute('href');
+        const target = selector && selector.length > 1 ? document.querySelector(selector) : document.body;
+        if (!target) return;
+
+        event.preventDefault();
+        const offset = target.id === 'top' ? 0 : -100;
+
+        if (lenis) {
+            lenis.scrollTo(target, { offset, duration: 1.1 });
+        } else {
+            const top = target === document.body ? 0 : target.getBoundingClientRect().top + window.scrollY + offset;
+            window.scrollTo({ top, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+        }
+
+        if (navbar) {
+            navbar.classList.remove('open');
+            navToggle.setAttribute('aria-expanded', 'false');
+        }
+    });
+});
