@@ -4,18 +4,19 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Arjun S. Pai | Full-Stack Developer &amp; AI Engineer</title>
-    <meta name="description" content="Portfolio of Arjun S. Pai, a third-year B.Tech Computer Science student at Model Engineering College, Kochi. Full-stack developer and AI engineer building practical software products, AI-powered developer tools, and backend systems.">
+    <meta name="description" content="Portfolio of Arjun S. Pai, a B.Tech Computer Science student at Govt. Model Engineering College, Kochi. Full-stack developer and AI engineer building practical software products, AI-powered developer tools, and backend systems.">
     <meta name="keywords" content="Arjun S Pai, Arjun S. Pai, Full-Stack Developer, AI Engineer, AI Developer, Software Engineer, Machine Learning Engineer, Model Engineering College, MEC">
     <meta name="author" content="Arjun S. Pai">
     <meta name="robots" content="index, follow">
-    <meta name="theme-color" content="#0a0a0a">
+    <meta name="theme-color" content="#020202">
     <link rel="canonical" href="https://arjunspai.vercel.app/">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
 
     <!-- Open Graph -->
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Arjun S. Pai">
     <meta property="og:title" content="Arjun S. Pai | Full-Stack Developer &amp; AI Engineer">
-    <meta property="og:description" content="Third-year B.Tech Computer Science student building practical full-stack web applications and AI-powered developer tools.">
+    <meta property="og:description" content="B.Tech Computer Science student building practical full-stack web applications and AI-powered developer tools.">
     <meta property="og:url" content="https://arjunspai.vercel.app/">
     <meta property="og:image" content="https://avatars.githubusercontent.com/u/197565464?s=256&amp;v=4">
     <meta property="og:locale" content="en_IN">
@@ -23,13 +24,13 @@
     <!-- Twitter -->
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="Arjun S. Pai | Full-Stack Developer &amp; AI Engineer">
-    <meta name="twitter:description" content="Third-year B.Tech Computer Science student building practical full-stack web applications and AI-powered developer tools.">
+    <meta name="twitter:description" content="B.Tech Computer Science student building practical full-stack web applications and AI-powered developer tools.">
     <meta name="twitter:image" content="https://avatars.githubusercontent.com/u/197565464?s=256&amp;v=4">
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Outfit:wght@400;600&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="styles.css">
 
@@ -43,409 +44,327 @@
         "email": "asp31.2006@gmail.com",
         "telephone": "+91 9745006791",
         "jobTitle": "Full-Stack Developer & AI Engineer",
-        "description": "Third-year B.Tech Computer Science student building practical full-stack web applications and AI-powered developer tools.",
-        "knowsAbout": ["Full-Stack Development", "AI Engineering", "Machine Learning", "Software Engineering"],
+        "description": "B.Tech Computer Science student building practical full-stack web applications and AI-powered developer tools.",
+        "sameAs": [
+            "https://github.com/ASP-31",
+            "https://www.linkedin.com/in/arjun-s-pai-263834327/"
+        ],
+        "knowsAbout": ["Full-Stack Development", "AI Engineering", "Machine Learning", "Software Engineering", "Data Structures & Algorithms"],
         "alumniOf": {
             "@type": "EducationalOrganization",
-            "name": "Model Engineering College"
+            "name": "Govt. Model Engineering College"
         }
     }
     </script>
+
+    <!-- Animation libraries (content stays visible if these fail to load) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/@studio-freight/lenis@1.0.33/dist/lenis.min.js"></script>
 </head>
 <body>
-
     <a class="skip-link" href="#main-content">Skip to main content</a>
 
-    <header class="site-header">
-        <nav class="navbar" aria-label="Primary navigation">
-            <div class="nav-container">
-                <a href="#top" class="logo" aria-label="Arjun S. Pai — back to top">ASP<span>.</span></a>
-                <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-menu" aria-label="Open navigation menu">
-                    <span class="nav-toggle-line"></span>
-                    <span class="nav-toggle-line"></span>
-                    <span class="nav-toggle-line"></span>
-                </button>
-                <ul class="nav-menu" id="nav-menu">
-                    <li><a href="#about">About</a></li>
-                    <li><a href="#skills">Skills</a></li>
-                    <li><a href="#projects">Projects</a></li>
-                    <li><a href="#experience">Experience</a></li>
-                    <li><a href="#achievements">Achievements</a></li>
-                    <li><a href="#contact">Contact</a></li>
-                </ul>
-            </div>
-        </nav>
-    </header>
+    <!-- Atmosphere & 3D -->
+    <div class="noise-overlay" aria-hidden="true"></div>
+    <div class="cursor-dot" aria-hidden="true"></div>
+    <div class="cursor-ring" aria-hidden="true"></div>
+    <canvas id="bg" aria-hidden="true"></canvas>
 
-    <main id="main-content">
+    <!-- Global Navigation -->
+    <nav class="navbar glass" aria-label="Primary navigation">
+        <a href="#top" class="logo">ASP<span class="highlight">.</span></a>
+        <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="nav-links">
+            <span></span><span></span><span></span>
+        </button>
+        <ul class="nav-links" id="nav-links">
+            <li><a href="#about">About</a></li>
+            <li><a href="#journey">Journey</a></li>
+            <li><a href="#engineering">Engineering</a></li>
+            <li><a href="#projects">Projects</a></li>
+            <li><a href="#achievements">Achievements</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+    </nav>
+
+    <main id="main-content" class="scroll-container">
+
         <!-- Hero -->
-        <section id="top" class="hero" aria-label="Introduction">
-            <div class="hero-content">
-                <p class="availability"><span class="availability-dot" aria-hidden="true"></span>Open to software engineering &amp; AI engineering internships</p>
-                <h1 class="hero-name">Arjun S. Pai</h1>
-                <p class="hero-role">Full-Stack Developer | AI Engineer | Software Engineering Enthusiast</p>
-                <p class="hero-intro">Third-year B.Tech Computer Science student at Govt. Model Engineering College, Kochi, and the founder of a small digital agency. I build practical software — backend systems, full-stack web applications, and AI-powered developer tools — that solves real problems.</p>
-                <p class="hero-detail">B.Tech (Honours) in Computer Science · CGPA 8.95 · Govt. Model Engineering College, Kochi<br>Class XII — 91.2% · Class X — 91% · TocH Public School (CBSE)</p>
-                <div class="hero-actions">
-                    <a href="#projects" class="btn btn-primary">View Projects</a>
-                    <a href="/resume.pdf" download="Arjun-S-Pai-Resume.pdf" class="btn btn-secondary">Download Resume</a>
+        <section id="top" class="hero section-padding">
+            <div class="content-wrapper">
+                <span class="badge fade-up">Full-Stack Developer &amp; AI Engineer</span>
+                <h1 class="headline fade-up">Arjun S. Pai</h1>
+                <p class="subtitle fade-up">Third-year B.Tech Computer Science student at Govt. Model Engineering College, Kochi, and the founder of a small digital agency. I build practical software — backend systems, full-stack web applications, and AI-powered developer tools — that solves real problems.</p>
+                <p class="hero-detail fade-up">B.Tech (Honours) in Computer Science · CGPA 8.95 · Govt. Model Engineering College, Kochi<br>Class XII — 91.2% · Class X — 91% · TocH Public School (CBSE)</p>
+                <div class="cta-group fade-up">
+                    <a href="#projects" class="btn-primary">Explore My Work</a>
+                    <a href="resume.pdf" download="Arjun-S-Pai-Resume.pdf" class="btn-secondary">Download Resume</a>
+                    <a href="https://github.com/ASP-31" target="_blank" rel="noopener noreferrer" class="btn-secondary">GitHub</a>
+                    <a href="https://www.linkedin.com/in/arjun-s-pai-263834327/" target="_blank" rel="noopener noreferrer" class="btn-secondary">LinkedIn</a>
                 </div>
-                <div class="hero-links">
-                    <a href="https://github.com/ASP-31" target="_blank" rel="noopener noreferrer">GitHub</a>
-                    <a href="https://www.linkedin.com/in/arjun-s-pai-263834327/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-                    <a href="mailto:asp31.2006@gmail.com">Email</a>
-                    <a href="tel:+919745006791">Phone</a>
-                </div>
+                <span class="availability fade-up">
+                    <span class="dot"></span> Open to software engineering &amp; AI engineering internships
+                </span>
             </div>
         </section>
 
-        <!-- About -->
-        <section id="about" class="section" aria-labelledby="about-title">
-            <div class="container">
-                <h2 class="section-title" id="about-title">About</h2>
-                <div class="about-body">
-                    <p>I started with competitive programming — graph algorithms, dynamic programming, greedy strategies — and got hooked on the moment a solution clicked. That rigor followed me into engineering: I wanted to solve those problems in code, not just on paper.</p>
-                    <p>Since then I have built across the stack — MERN applications, Node.js/Express APIs, FastAPI services — and added AI layers through LLM integrations, AI agents, and AST-based analysis. I also run MINT, a digital agency building web development and AI automation for businesses in Kerala.</p>
-                    <p>What I enjoy most is the engineering beyond the demo: clean architecture, real authentication, data models, APIs that survive contact with production, and token costs that make sense.</p>
-                </div>
-            </div>
-        </section>
+        <!-- About / Skills -->
+        <section id="about" class="about section-padding right-align">
+            <div class="content-wrapper glass">
+                <h2 class="section-title fade-up">Technical <span class="highlight">Matrix</span></h2>
+                <p class="desc fade-up">I started with competitive programming — graph algorithms, dynamic programming, greedy strategies — and got hooked on the moment a solution clicked. That rigor followed me into engineering: I wanted to solve those problems in code, not just on paper.</p>
+                <p class="desc fade-up">Since then I have built across the stack — MERN applications, Node.js/Express APIs, FastAPI services — and added AI layers through LLM integrations, AI agents, and AST-based analysis. I also run MINT, a digital agency building web development and AI automation for businesses in Kerala.</p>
+                <p class="desc fade-up">What I enjoy most is the engineering beyond the demo: clean architecture, real authentication, data models, APIs that survive contact with production, and token costs that make sense.</p>
 
-        <!-- Skills -->
-        <section id="skills" class="section" aria-labelledby="skills-title">
-            <div class="container">
-                <h2 class="section-title" id="skills-title">Technical Skills</h2>
-                <div class="skills-grid">
-                    <div class="skill-card">
+                <div class="skills-grid fade-up">
+                    <div class="skill-category">
                         <h3>Languages</h3>
-                        <ul class="chip-list">
-                            <li class="chip">Python</li>
-                            <li class="chip">JavaScript</li>
-                            <li class="chip">Java</li>
-                            <li class="chip">C</li>
-                            <li class="chip">C++</li>
-                            <li class="chip">SQL</li>
-                        </ul>
+                        <p>Python, JavaScript, Java, C, C++, SQL</p>
                     </div>
-                    <div class="skill-card">
+                    <div class="skill-category">
                         <h3>Backend</h3>
-                        <ul class="chip-list">
-                            <li class="chip">Node.js</li>
-                            <li class="chip">Express.js</li>
-                            <li class="chip">FastAPI</li>
-                            <li class="chip">REST APIs</li>
-                        </ul>
+                        <p>Node.js, Express.js, FastAPI, REST APIs</p>
                     </div>
-                    <div class="skill-card">
+                    <div class="skill-category">
                         <h3>Frontend</h3>
-                        <ul class="chip-list">
-                            <li class="chip">React</li>
-                            <li class="chip">Next.js</li>
-                            <li class="chip">HTML</li>
-                            <li class="chip">CSS</li>
-                        </ul>
+                        <p>React, Next.js, HTML, CSS</p>
                     </div>
-                    <div class="skill-card">
+                    <div class="skill-category">
                         <h3>Databases</h3>
-                        <ul class="chip-list">
-                            <li class="chip">MongoDB</li>
-                            <li class="chip">SQL</li>
-                        </ul>
+                        <p>MongoDB, SQL</p>
                     </div>
-                    <div class="skill-card">
+                    <div class="skill-category">
                         <h3>AI &amp; Engineering</h3>
-                        <ul class="chip-list">
-                            <li class="chip">LLM Integrations</li>
-                            <li class="chip">AI Agents</li>
-                            <li class="chip">AST Analysis</li>
-                            <li class="chip">API Integrations</li>
-                            <li class="chip">Web Scraping (Apify)</li>
-                            <li class="chip">WhatsApp Automation</li>
-                            <li class="chip">Automation</li>
-                        </ul>
+                        <p>LLM Integrations, AI Agents, AST Analysis, API Integrations, Web Scraping (Apify), WhatsApp Automation</p>
                     </div>
-                    <div class="skill-card">
+                    <div class="skill-category">
                         <h3>Tools</h3>
-                        <ul class="chip-list">
-                            <li class="chip">Git</li>
-                            <li class="chip">GitHub</li>
-                            <li class="chip">Notion API</li>
-                            <li class="chip">Webhooks</li>
-                            <li class="chip">VS Code</li>
-                            <li class="chip">Cloudinary</li>
-                        </ul>
+                        <p>Git, GitHub, Notion API, Webhooks, VS Code, Cloudinary</p>
                     </div>
-                    <div class="skill-card">
+                    <div class="skill-category">
                         <h3>Core</h3>
-                        <ul class="chip-list">
-                            <li class="chip">Data Structures &amp; Algorithms</li>
-                            <li class="chip">Competitive Programming</li>
-                            <li class="chip">System Design</li>
-                        </ul>
+                        <p>Data Structures &amp; Algorithms, Competitive Programming, System Design</p>
                     </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Journey: Experience & Education -->
+        <section id="journey" class="journey section-padding">
+            <div class="content-wrapper">
+                <h2 class="section-title fade-up">My <span class="highlight">Journey</span></h2>
+
+                <div class="timeline">
+                    <div class="progress-line"></div>
+                    <div class="timeline-card glass fade-up">
+                        <span class="timeline-tag">Education</span>
+                        <h3>B.Tech (Honours) in Computer Science</h3>
+                        <p class="timeline-meta">Govt. Model Engineering College, Kochi · CGPA 8.95</p>
+                        <p>Class XII — 91.2% and Class X — 91% at TocH Public School (CBSE).</p>
+                    </div>
+                    <div class="timeline-card glass fade-up">
+                        <span class="timeline-tag">Internship</span>
+                        <h3>Machine Learning Engineering Intern</h3>
+                        <p class="timeline-meta">Flyrank AI · Jul 2026 – Present</p>
+                        <p>Working on assigned machine learning tasks and experiments in Python using Jupyter and Colab notebooks.</p>
+                    </div>
+                    <div class="timeline-card glass fade-up">
+                        <span class="timeline-tag">Internship</span>
+                        <h3>Full Stack Development Intern</h3>
+                        <p class="timeline-meta">Cognifyz IT Solutions Pvt. Ltd. · Jun 2026 – Jul 2026</p>
+                        <p>Built and submitted assigned full-stack web applications using Node.js, Express, and vanilla JavaScript. Awarded Internship Completion Certificate.</p>
+                    </div>
+                    <div class="timeline-card glass fade-up">
+                        <span class="timeline-tag">Freelance &amp; Agency</span>
+                        <h3>CTO &amp; Digital Agency Lead</h3>
+                        <p class="timeline-meta">MINT · 2025 – Present</p>
+                        <p>Founded and led a digital agency delivering web development, digital marketing, and AI automation for Kerala-based businesses, including CottonMac, Eco-Luxe Cleaning Solutions, Auto Vault Detailerz, and Variyath Buildwares. Built an automated lead-generation pipeline (Google Maps scraping via Apify + WhatsApp-first outreach) to approach businesses without an existing web presence.</p>
+                    </div>
+                    <div class="timeline-card glass fade-up">
+                        <span class="timeline-tag">Leadership</span>
+                        <h3>Chairperson</h3>
+                        <p class="timeline-meta">TLE MEC · Sep 2025 – Present</p>
+                        <p>Leads the club focused on DSA, competitive programming, and system design: launched timed contests, ICPC-style team rounds, and ladder-based problem series; drove sponsorship outreach with Kerala startups and ed-tech platforms, and contributed to building the club website.</p>
+                    </div>
+                    <div class="timeline-card glass fade-up">
+                        <span class="timeline-tag">Leadership</span>
+                        <h3>Talks Team</h3>
+                        <p class="timeline-meta">IEDC MEC · Sep 2025 – Present</p>
+                        <p>Coordinated speaker sessions and technical talks; managed logistics and student engagement.</p>
+                    </div>
+                    <div class="timeline-card glass fade-up">
+                        <span class="timeline-tag">Leadership</span>
+                        <h3>Web Team</h3>
+                        <p class="timeline-meta">Mixed Signals MEC · Jul 2026 – Present</p>
+                        <p>Contributing to the development of the Mixed Signals MEC website.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- What I Engineered -->
+        <section id="engineering" class="journey section-padding">
+            <div class="content-wrapper">
+                <h2 class="section-title fade-up">What I Actually <span class="highlight">Engineer</span></h2>
+                <p class="desc fade-up">Two flagship systems, shown as pipelines — what the code does at each stage.</p>
+
+                <div class="pipeline-card glass fade-up">
+                    <span class="timeline-tag">deconstruct.ai — codebase understanding</span>
+                    <div class="pipeline">
+                        <div class="pipeline-step"><span class="step-num">01 · Ingest</span>Repository input</div>
+                        <span class="pipeline-arrow">&rarr;</span>
+                        <div class="pipeline-step"><span class="step-num">02 · Parse</span>Source tree &amp; imports</div>
+                        <span class="pipeline-arrow">&rarr;</span>
+                        <div class="pipeline-step"><span class="step-num">03 · Map</span>Dependency graph</div>
+                        <span class="pipeline-arrow">&rarr;</span>
+                        <div class="pipeline-step"><span class="step-num">04 · Reason</span>LLM over the graph</div>
+                        <span class="pipeline-arrow">&rarr;</span>
+                        <div class="pipeline-step"><span class="step-num">05 · Deliver</span>Architecture deck</div>
+                    </div>
+                    <p class="pipeline-note">The LLM reasons over dependency relationships rather than raw file text, so the generated architecture stays consistent with what the code actually does. Next up: context caching to cut repeat-analysis latency &amp; cost.</p>
+                </div>
+
+                <div class="pipeline-card glass fade-up">
+                    <span class="timeline-tag">MorningMailAI — email digest</span>
+                    <div class="pipeline">
+                        <div class="pipeline-step"><span class="step-num">01 · Fetch</span>Inbox overnight</div>
+                        <span class="pipeline-arrow">&rarr;</span>
+                        <div class="pipeline-step"><span class="step-num">02 · Filter</span>Signal vs. noise</div>
+                        <span class="pipeline-arrow">&rarr;</span>
+                        <div class="pipeline-step"><span class="step-num">03 · Summarize</span>LLM personalized brief</div>
+                        <span class="pipeline-arrow">&rarr;</span>
+                        <div class="pipeline-step"><span class="step-num">04 · Send</span>Scheduled delivery</div>
+                    </div>
+                    <p class="pipeline-note">Filtering runs <em>before</em> the LLM, so tokens are only spent on messages worth reading — cheaper runs, cleaner digests.</p>
                 </div>
             </div>
         </section>
 
         <!-- Projects -->
-        <section id="projects" class="section" aria-labelledby="projects-title">
-            <div class="container">
-                <h2 class="section-title" id="projects-title">Featured Projects</h2>
-                <div class="project-grid">
+        <section id="projects" class="projects section-padding">
+            <div class="content-wrapper">
+                <h2 class="section-title fade-up">Selected <span class="highlight">Work</span></h2>
 
-                    <article class="project-card">
-                        <div class="project-card-top">
+                <div class="project-list">
+                    <div class="project-card glass fade-up featured">
+                        <div class="project-info">
+                            <span class="project-tech">Next.js · Monaco Editor · Gemini API · FastAPI</span>
                             <h3>deconstruct.ai</h3>
-                            <span class="badge badge-in-development">In Development</span>
+                            <p class="project-problem">Understanding an unfamiliar codebase takes hours. deconstruct.ai makes it minutes.</p>
+                            <p>An AI-powered reverse-engineering platform that ingests a full codebase, maps its dependencies, and turns the analysis into an interactive architecture deck, performance readout, and contextual code walkthrough. The LLM reasons over the dependency graph so the generated insights stay consistent with the code.</p>
+                            <p class="project-contribution">My contribution: Building the LLM-powered pipeline that ingests codebases and reasons over dependency graphs to produce architecture insights and walkthroughs.</p>
+                            <a href="https://github.com/ASP-31/deconstruct.ai" target="_blank" rel="noopener noreferrer" class="btn-text">View Source &rarr;</a>
+                            <a href="https://deconstruct-ai-tau.vercel.app/" target="_blank" rel="noopener noreferrer" class="btn-text">Live Demo &rarr;</a>
                         </div>
-                        <p class="project-problem">Understanding an unfamiliar codebase takes hours. deconstruct.ai makes it minutes.</p>
-                        <p class="project-desc">An AI-powered reverse-engineering platform that ingests a full codebase, maps its dependencies, and turns the analysis into an interactive architecture deck, performance readout, and contextual code walkthrough. The LLM reasons over the dependency graph so the generated insights stay consistent with the code.</p>
-                        <p class="project-contribution"><span class="project-label">My contribution</span> Building the LLM-powered pipeline that ingests codebases and reasons over dependency graphs to produce architecture insights and walkthroughs.</p>
-                        <ul class="chip-list project-tech">
-                            <li class="chip">Next.js</li>
-                            <li class="chip">Monaco Editor</li>
-                            <li class="chip">Gemini API</li>
-                            <li class="chip">FastAPI</li>
-                            <li class="chip">Python</li>
-                        </ul>
-                        <div class="project-links">
-                            <a href="https://github.com/ASP-31/deconstruct.ai" target="_blank" rel="noopener noreferrer">GitHub</a>
-                            <a href="https://deconstruct-ai-tau.vercel.app/" target="_blank" rel="noopener noreferrer">Live Demo</a>
-                        </div>
-                    </article>
+                    </div>
 
-                    <article class="project-card">
-                        <div class="project-card-top">
+                    <div class="project-card glass fade-up">
+                        <div class="project-info">
+                            <span class="project-tech">Node.js · Express.js · MongoDB · React</span>
                             <h3>Clientsy</h3>
+                            <p class="project-problem">Freelancers drown in scattered client communication, proposals, and invoices.</p>
+                            <p>An all-in-one freelance CRM with client management, project tracking, GST-compliant invoicing, e-sign proposals, and a client-facing portal.</p>
+                            <p class="project-contribution">My contribution: Full-stack development of the CRM — REST API, data models, pipeline management, and client portal.</p>
+                            <a href="https://github.com/ASP-31/Clientsy" target="_blank" rel="noopener noreferrer" class="btn-text">View Source &rarr;</a>
+                            <a href="https://clientsy.onrender.com/" target="_blank" rel="noopener noreferrer" class="btn-text">Live Demo &rarr;</a>
                         </div>
-                        <p class="project-problem">Freelancers drown in scattered client communication, proposals, and invoices.</p>
-                        <p class="project-desc">An all-in-one freelance CRM with client management, project tracking, GST-compliant invoicing, e-sign proposals, and a client-facing portal.</p>
-                        <p class="project-contribution"><span class="project-label">My contribution</span> Full-stack development of the CRM: REST API, data models, pipeline management, and client portal.</p>
-                        <ul class="chip-list project-tech">
-                            <li class="chip">Node.js</li>
-                            <li class="chip">Express.js</li>
-                            <li class="chip">MongoDB</li>
-                            <li class="chip">React</li>
-                            <li class="chip">JavaScript</li>
-                        </ul>
-                        <div class="project-links">
-                            <a href="https://github.com/ASP-31/Clientsy" target="_blank" rel="noopener noreferrer">GitHub</a>
-                            <a href="https://clientsy.onrender.com/" target="_blank" rel="noopener noreferrer">Live Demo</a>
-                        </div>
-                    </article>
+                    </div>
 
-                    <article class="project-card">
-                        <div class="project-card-top">
+                    <div class="project-card glass fade-up">
+                        <div class="project-info">
+                            <span class="project-tech">Node.js · Express.js · MongoDB · JavaScript</span>
                             <h3>CodeVault</h3>
+                            <p class="project-problem">DSA implementations live scattered across notebooks and scratchpads.</p>
+                            <p>A developer vault for storing, organizing, and returning to code snippets — backed by custom authentication, secure password hashing, and user-specific storage. Delivered 10+ REST endpoints and 15+ UI elements, cutting dev time by 15%.</p>
+                            <a href="https://github.com/ASP-31/Codevault" target="_blank" rel="noopener noreferrer" class="btn-text">View Source &rarr;</a>
                         </div>
-                        <p class="project-problem">DSA implementations live scattered across notebooks and scratchpads.</p>
-                        <p class="project-desc">A developer vault for storing, organizing, and returning to code snippets — backed by custom authentication, secure password hashing, and user-specific storage.</p>
-                        <p class="project-contribution"><span class="project-label">My contribution</span> Built the full stack: custom authentication, password hashing, per-user storage, and snippet management.</p>
-                        <ul class="chip-list project-tech">
-                            <li class="chip">Node.js</li>
-                            <li class="chip">Express.js</li>
-                            <li class="chip">MongoDB</li>
-                            <li class="chip">JavaScript</li>
-                        </ul>
-                        <p class="project-meta">Delivered 10+ REST endpoints and 15+ UI elements, cutting dev time by 15%.</p>
-                        <div class="project-links">
-                            <a href="https://github.com/ASP-31/Codevault" target="_blank" rel="noopener noreferrer">GitHub</a>
-                        </div>
-                    </article>
-
+                    </div>
                 </div>
 
-                <h3 class="subsection-title">More Projects</h3>
-                <div class="project-grid project-grid-more">
-
-                    <article class="project-card">
-                        <div class="project-card-top">
-                            <h3>Ghostwriter Reviewer</h3>
-                            <span class="badge">Team Project</span>
-                        </div>
-                        <p class="project-desc">An AI code review platform that analyzes GitHub pull requests via webhooks using AST analysis, AI agents, and repository-wide architectural evaluation.</p>
-                        <p class="project-note">Maintained in the ASP-31/Ghostwriter-Reviewer fork of Adithyan-D/Ghostwriter-reviewer.</p>
-                        <div class="project-links">
-                            <a href="https://github.com/ASP-31/Ghostwriter-Reviewer" target="_blank" rel="noopener noreferrer">GitHub</a>
-                        </div>
-                    </article>
-
-                    <article class="project-card">
-                        <div class="project-card-top">
-                            <h3>Internly</h3>
-                        </div>
-                        <p class="project-desc">A full-stack internship discovery platform with an admin-curated core, a company self-posting portal, and an AI scraping layer that aggregates listings.</p>
-                        <div class="project-links">
-                            <a href="https://github.com/ASP-31/Internly" target="_blank" rel="noopener noreferrer">GitHub</a>
-                        </div>
-                    </article>
-
-                    <article class="project-card">
-                        <div class="project-card-top">
-                            <h3>MorningMailAI</h3>
-                        </div>
-                        <p class="project-desc">An AI-powered personalized morning email digest: fetch the inbox, filter signal from noise, summarize via LLM, and deliver on schedule.</p>
-                        <ul class="chip-list project-tech">
-                            <li class="chip">FastAPI</li>
-                            <li class="chip">Python</li>
-                            <li class="chip">LLM</li>
-                            <li class="chip">Scheduling</li>
-                        </ul>
-                        <div class="project-links">
-                            <a href="https://github.com/ASP-31/MorningMailAI" target="_blank" rel="noopener noreferrer">GitHub</a>
-                        </div>
-                    </article>
-
-                    <article class="project-card">
-                        <div class="project-card-top">
-                            <h3>AirPro</h3>
-                        </div>
-                        <p class="project-desc">An environmental accountability tool that uses AI to cross-reference live pollution data with industrial databases and assign confidence-scored source attribution.</p>
-                        <div class="project-links">
-                            <a href="https://github.com/ASP-31/AirPro" target="_blank" rel="noopener noreferrer">GitHub</a>
-                        </div>
-                    </article>
-
-                    <article class="project-card">
-                        <div class="project-card-top">
-                            <h3>LeetLog</h3>
-                        </div>
-                        <p class="project-desc">A Chrome extension and Node.js bridge that turns solved LeetCode problems into structured Notion entries, removing the friction from DSA logging.</p>
-                        <ul class="chip-list project-tech">
-                            <li class="chip">JavaScript</li>
-                            <li class="chip">Chrome Extension</li>
-                            <li class="chip">Node.js</li>
-                            <li class="chip">Notion API</li>
-                        </ul>
-                        <div class="project-links">
-                            <a href="https://github.com/ASP-31/LeetLog" target="_blank" rel="noopener noreferrer">GitHub</a>
-                        </div>
-                    </article>
-
-                    <article class="project-card">
-                        <div class="project-card-top">
-                            <h3>ParkWatch</h3>
-                        </div>
-                        <p class="project-desc">A community welfare platform that connects Kerala residents with local clinics, veterinarians, and NGOs for streamlined stray animal and wildlife reporting.</p>
-                        <div class="project-links">
-                            <a href="https://github.com/ASP-31/ParkWatch" target="_blank" rel="noopener noreferrer">GitHub</a>
-                        </div>
-                    </article>
-
-                    <article class="project-card">
-                        <div class="project-card-top">
-                            <h3>Soulbound</h3>
-                        </div>
-                        <p class="project-desc">A decentralized social networking platform exploring secure, private, and censorship-resistant content with user-owned data and sovereign identity.</p>
-                        <ul class="chip-list project-tech">
-                            <li class="chip">React</li>
-                            <li class="chip">Node.js</li>
-                            <li class="chip">Stellar / Soroban</li>
-                        </ul>
-                        <div class="project-links">
-                            <a href="https://github.com/ASP-31/Soulbound" target="_blank" rel="noopener noreferrer">GitHub</a>
-                            <a href="https://frontend-eight-xi-11.vercel.app/" target="_blank" rel="noopener noreferrer">Live Demo</a>
-                        </div>
-                    </article>
-
-                    <article class="project-card">
-                        <div class="project-card-top">
-                            <h3>GHOSTED</h3>
-                        </div>
-                        <p class="project-desc">A browser-based interactive experience — click to lock the mouse, WASD to move, mouse look with ESC to unlock.</p>
-                        <div class="project-links">
-                            <a href="https://github.com/ASP-31/ghosted" target="_blank" rel="noopener noreferrer">GitHub</a>
-                            <a href="https://ghosted-liard.vercel.app/" target="_blank" rel="noopener noreferrer">Live Demo</a>
-                        </div>
-                    </article>
-
+                <div class="more-projects fade-up">
+                    <h3 class="more-title">More experiments</h3>
+                    <a class="more-project" href="https://github.com/ASP-31/Ghostwriter-Reviewer" target="_blank" rel="noopener noreferrer">
+                        <span class="more-name">Ghostwriter Reviewer</span>
+                        <span class="more-desc">AI code review of GitHub pull requests via webhooks, using AST analysis, AI agents, and repository-wide evaluation.</span>
+                        <span class="more-link">GitHub &rarr;</span>
+                    </a>
+                    <a class="more-project" href="https://github.com/ASP-31/Internly" target="_blank" rel="noopener noreferrer">
+                        <span class="more-name">Internly</span>
+                        <span class="more-desc">Internship discovery platform with an admin-curated core, company self-posting portal, and AI scraping layer.</span>
+                        <span class="more-link">GitHub &rarr;</span>
+                    </a>
+                    <a class="more-project" href="https://github.com/ASP-31/MorningMailAI" target="_blank" rel="noopener noreferrer">
+                        <span class="more-name">MorningMailAI</span>
+                        <span class="more-desc">AI-powered personalized morning email digest: fetch, filter, summarize via LLM, and deliver on schedule.</span>
+                        <span class="more-link">GitHub &rarr;</span>
+                    </a>
+                    <a class="more-project" href="https://github.com/ASP-31/AirPro" target="_blank" rel="noopener noreferrer">
+                        <span class="more-name">AirPro</span>
+                        <span class="more-desc">Cross-references live pollution data with industrial databases for confidence-scored source attribution.</span>
+                        <span class="more-link">GitHub &rarr;</span>
+                    </a>
+                    <a class="more-project" href="https://github.com/ASP-31/LeetLog" target="_blank" rel="noopener noreferrer">
+                        <span class="more-name">LeetLog</span>
+                        <span class="more-desc">Chrome extension and Node.js bridge that turns solved LeetCode problems into structured Notion entries.</span>
+                        <span class="more-link">GitHub &rarr;</span>
+                    </a>
+                    <a class="more-project" href="https://github.com/ASP-31/ParkWatch" target="_blank" rel="noopener noreferrer">
+                        <span class="more-name">ParkWatch</span>
+                        <span class="more-desc">Connects Kerala residents with local clinics, veterinarians, and NGOs for stray animal and wildlife reporting.</span>
+                        <span class="more-link">GitHub &rarr;</span>
+                    </a>
+                    <a class="more-project" href="https://github.com/ASP-31/Soulbound" target="_blank" rel="noopener noreferrer">
+                        <span class="more-name">Soulbound</span>
+                        <span class="more-desc">Decentralized social networking with user-owned data and sovereign identity, built on Stellar / Soroban.</span>
+                        <span class="more-link">GitHub &rarr;</span>
+                    </a>
+                    <a class="more-project" href="https://github.com/ASP-31/ghosted" target="_blank" rel="noopener noreferrer">
+                        <span class="more-name">GHOSTED</span>
+                        <span class="more-desc">Browser-based interactive experience with pointer-lock movement and mouse look.</span>
+                        <span class="more-link">GitHub &rarr;</span>
+                    </a>
                 </div>
-            </div>
-        </section>
-
-        <!-- Experience -->
-        <section id="experience" class="section" aria-labelledby="experience-title">
-            <div class="container">
-                <h2 class="section-title" id="experience-title">Experience &amp; Leadership</h2>
-                <ol class="timeline">
-                    <li class="timeline-item">
-                        <span class="badge badge-internship">Internship</span>
-                        <h3>Machine Learning Engineering Intern</h3>
-                        <p class="timeline-org">Flyrank AI · Jul 2026 – Present</p>
-                        <p>Working on assigned machine learning tasks and experiments in Python using Jupyter and Colab notebooks.</p>
-                    </li>
-                    <li class="timeline-item">
-                        <span class="badge badge-internship">Internship</span>
-                        <h3>Full Stack Development Intern</h3>
-                        <p class="timeline-org">Cognifyz IT Solutions Pvt. Ltd. · Jun 2026 – Jul 2026</p>
-                        <p>Built and submitted assigned full-stack web applications using Node.js, Express, and vanilla JavaScript. Awarded Internship Completion Certificate.</p>
-                    </li>
-                    <li class="timeline-item">
-                        <span class="badge badge-agency">Freelance &amp; Agency</span>
-                        <h3>CTO &amp; Digital Agency Lead</h3>
-                        <p class="timeline-org">MINT · 2025 – Present</p>
-                        <p>Founded and led a digital agency delivering web development, digital marketing, and AI automation for Kerala-based businesses, including CottonMac, Eco-Luxe Cleaning Solutions, Auto Vault Detailerz, and Variyath Buildwares. Built an automated lead-generation pipeline (Google Maps scraping via Apify + WhatsApp-first outreach) to approach businesses without an existing web presence.</p>
-                    </li>
-                    <li class="timeline-item">
-                        <span class="badge badge-leadership">Leadership</span>
-                        <h3>Chairperson</h3>
-                        <p class="timeline-org">TLE MEC · Sep 2025 – Present</p>
-                        <p>Leads the club focused on DSA, competitive programming, and system design: launched timed contests, ICPC-style team rounds, and ladder-based problem series; drove sponsorship outreach with Kerala startups and ed-tech platforms, and contributed to building the club website.</p>
-                    </li>
-                    <li class="timeline-item">
-                        <span class="badge badge-leadership">Leadership</span>
-                        <h3>Talks Team</h3>
-                        <p class="timeline-org">IEDC MEC · Sep 2025 – Present</p>
-                        <p>Coordinated speaker sessions and technical talks; managed logistics and student engagement.</p>
-                    </li>
-                    <li class="timeline-item">
-                        <span class="badge badge-leadership">Leadership</span>
-                        <h3>Web Team</h3>
-                        <p class="timeline-org">Mixed Signals MEC · Jul 2026 – Present</p>
-                        <p>Contributing to the development of the Mixed Signals MEC website.</p>
-                    </li>
-                </ol>
             </div>
         </section>
 
         <!-- Achievements -->
-        <section id="achievements" class="section" aria-labelledby="achievements-title">
-            <div class="container">
-                <h2 class="section-title" id="achievements-title">Achievements</h2>
+        <section id="achievements" class="journey section-padding">
+            <div class="content-wrapper">
+                <h2 class="section-title fade-up">Achievements</h2>
                 <div class="achievements-grid">
-                    <div class="achievement-card">
+                    <div class="achievement-card glass fade-up">
                         <h3>NASA Space Apps Challenge 2026</h3>
                         <p>Participated in a project developing a web app to forecast air quality using real-time TEMPO satellite data.</p>
                     </div>
-                    <div class="achievement-card">
+                    <div class="achievement-card glass fade-up">
                         <h3>Hackblox AI &amp; Open Source</h3>
                         <p>Reached the final teams of the Hackblox AI and Open Source National Hackathon.</p>
                     </div>
-                    <div class="achievement-card">
+                    <div class="achievement-card glass fade-up">
                         <h3>Webcraft 2025 — 3rd Prize</h3>
                         <p>Built a full-stack website in 4 hours without AI tools.</p>
                     </div>
-                    <div class="achievement-card">
+                    <div class="achievement-card glass fade-up">
                         <h3>Reverse Coding — Finalist</h3>
                         <p>Finalist in 2024 and 2025 at Excel, MEC.</p>
                     </div>
-                    <div class="achievement-card">
+                    <div class="achievement-card glass fade-up">
                         <h3>KTU Digital 101 — Gold Medal</h3>
                         <p>Completed the introductory AI course with top honors.</p>
                     </div>
-                    <div class="achievement-card">
+                    <div class="achievement-card glass fade-up">
                         <h3>Google Cloud Study Jam</h3>
                         <p>Completed cloud fundamentals training.</p>
                     </div>
-                    <div class="achievement-card">
+                    <div class="achievement-card glass fade-up">
                         <h3>PT Thomas Excellence Award</h3>
                         <p>2023.</p>
                     </div>
-                    <div class="achievement-card">
+                    <div class="achievement-card glass fade-up">
                         <h3>Relang 2026 — 2nd Prize</h3>
                         <p>NSDC MEC Hackathon.</p>
                     </div>
-                    <div class="achievement-card">
+                    <div class="achievement-card glass fade-up">
                         <h3>Useless Projects 3.0 — Top 10</h3>
                         <p>Tinkerhub MEC, 2026.</p>
                     </div>
@@ -454,35 +373,35 @@
         </section>
 
         <!-- Contact -->
-        <section id="contact" class="section" aria-labelledby="contact-title">
-            <div class="container contact-container">
-                <h2 class="section-title" id="contact-title">Contact</h2>
-                <p class="contact-text">I am currently open to software engineering internships and AI engineering roles. If you are building a backend-heavy, full-stack, or AI product and need an engineer who ships, my inbox is open.</p>
-                <div class="hero-actions contact-actions">
-                    <a href="mailto:asp31.2006@gmail.com" class="btn btn-primary">Email Me</a>
-                    <a href="/resume.pdf" download="Arjun-S-Pai-Resume.pdf" class="btn btn-secondary">Download Resume</a>
-                </div>
-                <div class="contact-links">
-                    <a href="https://github.com/ASP-31" target="_blank" rel="noopener noreferrer">GitHub</a>
-                    <a href="https://www.linkedin.com/in/arjun-s-pai-263834327/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-                    <a href="mailto:asp31.2006@gmail.com">Email</a>
-                    <a href="tel:+919745006791">+91 9745006791</a>
+        <section id="contact" class="contact section-padding center-align">
+            <div class="content-wrapper glass">
+                <h2 class="section-title fade-up">Ready to <span class="highlight">Collaborate?</span></h2>
+                <p class="desc fade-up">I am currently open to software engineering internships and AI engineering roles. If you are building a backend-heavy, full-stack, or AI product and need an engineer who ships, my inbox is open.</p>
+                <div class="cta-group justify-center fade-up">
+                    <a href="mailto:asp31.2006@gmail.com?subject=Opportunity%20for%20Arjun" class="btn-primary">Email Me</a>
+                    <a href="resume.pdf" download="Arjun-S-Pai-Resume.pdf" class="btn-secondary">Download Resume</a>
+                    <a href="tel:+919745006791" class="btn-secondary">+91 9745006791</a>
+                    <a href="https://www.linkedin.com/in/arjun-s-pai-263834327/" target="_blank" rel="noopener noreferrer" class="btn-secondary">LinkedIn</a>
+                    <a href="https://github.com/ASP-31" target="_blank" rel="noopener noreferrer" class="btn-secondary">GitHub</a>
                 </div>
             </div>
         </section>
+
     </main>
 
     <footer class="site-footer">
-        <div class="container">
-            <p class="copyright">&copy; 2026 Arjun S. Pai. Built with care &amp; code.</p>
-            <div class="footer-links">
-                <a href="https://github.com/ASP-31" target="_blank" rel="noopener noreferrer">GitHub</a>
-                <a href="https://www.linkedin.com/in/arjun-s-pai-263834327/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-                <a href="mailto:asp31.2006@gmail.com">Email</a>
-            </div>
-        </div>
+        <p>&copy; 2026 Arjun S. Pai. Built with care &amp; code.</p>
     </footer>
 
-    <script src="script.js"></script>
+    <!-- Three.js Setup -->
+    <script type="importmap">
+        {
+          "imports": {
+            "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+          }
+        }
+    </script>
+    <script type="module" src="script.js"></script>
 </body>
 </html>
