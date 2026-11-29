@@ -295,7 +295,7 @@
 
         function pieceTransform(index) {
             return 'translate(' + (xOf(index) + SIZE / 2) + 'px,' + (yOf(index) + SIZE / 2) +
-                'px) scale(.42) translate(-50px,-50px)';
+                'px) scale(.46) translate(-50px,-50px)';
         }
 
         function syncPieces() {
@@ -536,7 +536,7 @@
         function transformFor(index) {
             var v = toVisual(index);
             return 'translate(' + (xOf(v) + SIZE / 2) + 'px,' + (yOf(v) + SIZE / 2) +
-                'px) scale(.42) translate(-50px,-50px)';
+                'px) scale(.46) translate(-50px,-50px)';
         }
 
         function drawBoard() {

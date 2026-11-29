@@ -44,11 +44,11 @@
         pieces.forEach(function (piece) {
             var row = 8 - piece.rank;
             var p = point(piece.file + .5, row + .5);
-            out.push('<ellipse class="hero-shadow" cx="' + p[0].toFixed(1) + '" cy="' + (p[1] + 20).toFixed(1) +
-                '" rx="22" ry="7"/>');
+            out.push('<ellipse class="hero-shadow" cx="' + p[0].toFixed(1) + '" cy="' + (p[1] + 21).toFixed(1) +
+                '" rx="24" ry="7"/>');
             out.push('<g class="hero-piece ' + piece.side + '"><use href="#piece-' + piece.type +
-                '" x="' + (p[0] - 32).toFixed(1) + '" y="' + (p[1] - 38).toFixed(1) +
-                '" width="64" height="64"/></g>');
+                '" x="' + (p[0] - 34).toFixed(1) + '" y="' + (p[1] - 40).toFixed(1) +
+                '" width="68" height="68"/></g>');
         });
 
         layer.innerHTML = out.join('');
