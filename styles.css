@@ -679,6 +679,14 @@ body.menu-open .nav-scrim { opacity: 1; visibility: visible; }
     .footer-inner { flex-direction: column; gap: 10px; text-align: center; }
 }
 
+@media (max-width: 380px) {
+    .visual-title { right: 58px; bottom: 14px; font-size: 1.8rem; overflow-wrap: anywhere; }
+    .project-featured .visual-title { font-size: 2.1rem; }
+    .visual-arrow { right: 12px; bottom: 14px; width: 38px; height: 38px; font-size: .9rem; }
+    .visual-top { font-size: .52rem; }
+    .game-status { font-size: 1.4rem; }
+}
+
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
