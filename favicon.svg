@@ -1,6 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <rect width="64" height="64" fill="#111210"/>
-  <rect x="4" y="4" width="56" height="56" fill="none" stroke="#b89b62" stroke-width="1" opacity=".65"/>
-  <text x="32" y="45" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="40" fill="#f2efe6">A</text>
-  <circle cx="47" cy="47" r="3" fill="#b89b62"/>
+  <rect x="3.5" y="3.5" width="57" height="57" fill="none" stroke="#b89b62" stroke-width="1" opacity=".7"/>
+  <g transform="translate(4 4) scale(.56)" fill="#b89b62" stroke="#111210" stroke-width="1.6" stroke-linejoin="round">
+    <path d="M24 74l4-16c-7-7-9-19-2-29l10-13 7-11 6 10-2 11 11 6 7 10-6 7-6-5c6 10 3 20-5 26l-2 14z"/>
+    <path d="M44 24l4-12 5 12-5-4z" fill="#111210" stroke="none"/>
+    <circle cx="44" cy="34" r="2.4" fill="#111210" stroke="none"/>
+    <path d="M24 74h52l5 12H19z"/>
+    <path d="M18 86h64l6 10H12z"/>
+  </g>
 </svg>

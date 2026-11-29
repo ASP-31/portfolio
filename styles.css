@@ -112,13 +112,28 @@ body.menu-open .nav-scrim { opacity: 1; visibility: visible; }
 .header-inner { display: flex; align-items: center; justify-content: space-between; height: 100%; gap: 24px; }
 
 .wordmark {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
     font-family: var(--serif);
     font-size: 1.85rem;
     font-weight: 600;
     letter-spacing: .02em;
     line-height: 1;
 }
-.wordmark span { color: var(--gold); }
+.wordmark-mark {
+    width: 28px;
+    height: 28px;
+    flex: none;
+    color: var(--ink);
+    fill: var(--gold);
+    stroke: rgba(17, 18, 16, .55);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+    transition: transform .3s var(--ease);
+}
+.wordmark:hover .wordmark-mark { transform: translateY(-2px); }
+.wordmark-text span { color: var(--gold); }
 
 .nav-list { display: flex; align-items: center; gap: clamp(18px, 2.6vw, 38px); }
 .nav-list a {
