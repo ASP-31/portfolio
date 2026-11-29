@@ -355,54 +355,85 @@ body.menu-open .nav-scrim { opacity: 1; visibility: visible; }
 
 /* ---------- Middlegame / Projects ---------- */
 .project-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }
-.project-card {
-    position: relative;
-    overflow: hidden;
-    background: var(--surface);
-    padding: clamp(28px, 3.4vw, 44px);
-    transition: background .3s ease;
-}
+.project-card { background: var(--surface); display: flex; flex-direction: column; transition: background .3s ease; }
 .project-card:hover { background: var(--surface-2); }
 .project-featured { grid-column: 1 / -1; }
-.project-top { display: flex; align-items: center; gap: 16px; margin-bottom: 28px; }
-.project-no, .project-coord { font-family: var(--mono); font-size: .68rem; letter-spacing: .1em; color: var(--gold); }
-.project-coord { color: var(--faint); }
-.project-badge {
-    margin-left: auto;
-    font-family: var(--mono);
-    font-size: .62rem;
-    letter-spacing: .12em;
-    text-transform: uppercase;
-    color: var(--gold);
-    background: var(--surface);
-    border: 1px solid var(--line-strong);
-    padding: 5px 10px;
+
+.project-visual {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 8 / 5;
+    background: var(--surface-2);
 }
-.project-main { position: relative; z-index: 1; max-width: 62ch; }
-.project-featured .project-main { max-width: 70ch; }
-.project-tech { font-family: var(--mono); font-size: .68rem; letter-spacing: .08em; color: var(--gold); }
-.project-main h3 { margin-top: 12px; font-family: var(--serif); font-size: clamp(2rem, 3vw, 2.8rem); font-weight: 500; line-height: 1.1; }
-.project-problem { margin-top: 18px; color: var(--ivory); font-size: 1rem; }
-.project-main > p:not(.project-tech):not(.project-problem):not(.project-contribution) { margin-top: 12px; color: var(--muted); font-size: .93rem; }
-.project-contribution { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--faint); font-size: .85rem; }
-.project-links { display: flex; flex-wrap: wrap; gap: 24px; margin-top: 26px; }
-.project-links a { font-size: .8rem; color: var(--gold); border-bottom: 1px solid transparent; padding-bottom: 3px; transition: border-color .25s ease; }
-.project-links a:hover { border-color: var(--gold); }
-.project-board {
+.project-featured .project-visual { aspect-ratio: 16 / 7; }
+.project-visual img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: saturate(.85) contrast(1.04);
+    transition: transform .6s var(--ease), filter .4s ease;
+}
+.project-card:hover .project-visual img { transform: scale(1.035); filter: saturate(1) contrast(1); }
+.visual-veil {
     position: absolute;
-    top: 0;
-    right: 0;
-    width: 86px;
-    height: 86px;
-    opacity: .22;
-    background-color: var(--green);
-    background-image: conic-gradient(#d7d0bd 25%, #2f4b3b 0 50%, #d7d0bd 0 75%, #2f4b3b 0);
-    background-size: 22px 22px;
-    border-left: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
+    inset: 0;
+    background: linear-gradient(to top, rgba(8, 9, 8, .94) 0%, rgba(8, 9, 8, .38) 40%, rgba(8, 9, 8, .04) 72%);
     pointer-events: none;
 }
-.project-featured .project-board { top: 72px; width: 190px; height: 190px; opacity: .3; }
+.visual-top {
+    position: absolute;
+    top: 22px; left: 26px; right: 26px;
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    font-family: var(--mono);
+    font-size: .62rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--ivory);
+}
+.visual-top span:first-child { color: var(--gold); }
+.visual-title {
+    position: absolute;
+    left: 26px; right: 84px; bottom: 20px;
+    font-family: var(--serif);
+    font-size: clamp(2.3rem, 3.6vw, 3.6rem);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -.02em;
+    color: var(--ivory);
+}
+.project-featured .visual-title { font-size: clamp(3rem, 5.5vw, 5rem); }
+.visual-arrow {
+    position: absolute;
+    right: 24px; bottom: 22px;
+    width: 52px; height: 52px;
+    border: 1px solid rgba(242, 239, 230, .5);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+    color: var(--ivory);
+    transition: background .3s ease, border-color .3s ease, color .3s ease, transform .3s var(--ease);
+}
+.project-visual:hover .visual-arrow,
+.project-visual:focus-visible .visual-arrow {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: var(--ink);
+    transform: translate(2px, -2px);
+}
+
+.project-detail { display: flex; flex-direction: column; flex: 1; padding: clamp(26px, 3vw, 40px); }
+.project-problem { color: var(--ivory); font-size: 1rem; font-weight: 500; }
+.project-copy { margin-top: 12px; color: var(--muted); font-size: .92rem; line-height: 1.65; }
+.project-contribution { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--faint); font-size: .85rem; }
+.project-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+.project-tags li { font-family: var(--mono); font-size: .64rem; letter-spacing: .05em; color: var(--muted); border: 1px solid var(--line); padding: 5px 9px; }
+.project-links { display: flex; flex-wrap: wrap; gap: 24px; margin-top: auto; padding-top: 26px; }
+.project-links a { font-size: .8rem; color: var(--gold); border-bottom: 1px solid transparent; padding-bottom: 3px; transition: border-color .25s ease; }
+.project-links a:hover { border-color: var(--gold); }
 
 .more-positions { margin-top: clamp(56px, 7vw, 84px); }
 .more-positions h3 {
@@ -483,8 +514,7 @@ body.menu-open .nav-scrim { opacity: 1; visibility: visible; }
     .hero-grid { grid-template-columns: 1.05fr .95fr; gap: 24px; }
     .hero h1 { font-size: clamp(3rem, 6.4vw, 4.6rem); }
     .skills-grid, .honors-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .project-top { margin-bottom: 20px; }
-    .project-card { padding: 30px; }
+    .project-detail { padding: 28px; }
     .scoresheet-head, .move-row { grid-template-columns: 76px minmax(0, 1fr) 140px; }
 }
 
@@ -522,8 +552,9 @@ body.menu-open .nav-scrim { opacity: 1; visibility: visible; }
     .puzzle { max-width: 520px; }
 
     .project-grid { grid-template-columns: 1fr; }
-    .project-main, .project-featured .project-main { max-width: none; }
-    .project-featured .project-board { width: 120px; height: 120px; }
+    .project-featured .project-visual { aspect-ratio: 8 / 5; }
+    .visual-title { font-size: clamp(2.2rem, 7vw, 3.2rem); }
+    .project-featured .visual-title { font-size: clamp(2.6rem, 9vw, 4rem); }
 
     .scoresheet-head { display: none; }
     .move-row { grid-template-columns: 64px minmax(0, 1fr); gap: 16px; }
@@ -543,10 +574,11 @@ body.menu-open .nav-scrim { opacity: 1; visibility: visible; }
     .skills-grid, .honors-grid { grid-template-columns: 1fr; }
     .skill-group { padding: 26px 22px; }
 
-    .project-card { padding: 26px 22px; }
-    .project-board { width: 64px; height: 64px; }
-    .project-featured .project-board { top: 0; width: 90px; height: 90px; opacity: .2; }
-    .project-badge { display: none; }
+    .project-detail { padding: 24px 20px; }
+    .visual-top { top: 16px; left: 18px; right: 18px; font-size: .56rem; }
+    .visual-title { left: 18px; right: 70px; bottom: 16px; font-size: 2.2rem; }
+    .project-featured .visual-title { font-size: 2.8rem; }
+    .visual-arrow { right: 16px; bottom: 16px; width: 44px; height: 44px; font-size: 1rem; }
 
     .more-positions a { grid-template-columns: 1fr auto; gap: 8px; }
     .more-positions small { grid-column: 1 / -1; }
