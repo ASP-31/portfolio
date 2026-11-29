@@ -489,8 +489,462 @@
         reset();
     }
 
+    /* =======================================================
+       Full playable game vs. a small built-in opponent
+       ======================================================= */
+    var START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+    var AI_COLOR = 'b';
+    var PIECE_VALUE = { P: 100, N: 320, B: 330, R: 500, Q: 900, K: 0 };
+    var CAPTURED_SYMBOL = {
+        P: '♟', N: '♞', B: '♝', R: '♜', Q: '♛',
+        p: '♙', n: '♘', b: '♗', r: '♖', q: '♕'
+    };
+
+    function initGame(root, refs) {
+        if (!root) return;
+
+        var state;
+        var pieceEls = {};
+        var pieceSeq = 0;
+        var history = [];
+        var selected = null;
+        var legalForSelection = [];
+        var finished = false;
+        var thinking = false;
+        var flipped = false;
+        var aiToken = 0;
+        var pendingPromotion = null;
+        var cursor = sq(4, 1);
+
+        var svg = el('svg', { viewBox: '0 0 400 400', 'aria-hidden': 'true' });
+        var squaresLayer = el('g', {});
+        var markersLayer = el('g', {});
+        var piecesLayer = el('g', {});
+        var cursorLayer = el('g', {});
+        svg.appendChild(squaresLayer);
+        svg.appendChild(markersLayer);
+        svg.appendChild(piecesLayer);
+        svg.appendChild(cursorLayer);
+        root.appendChild(svg);
+
+        function toVisual(index) {
+            return flipped ? sq(7 - (index & 15), 7 - (index >> 4)) : index;
+        }
+        function fromVisual(file, rank) {
+            return flipped ? sq(7 - file, 7 - rank) : sq(file, rank);
+        }
+        function transformFor(index) {
+            var v = toVisual(index);
+            return 'translate(' + (xOf(v) + SIZE / 2) + 'px,' + (yOf(v) + SIZE / 2) +
+                'px) scale(.42) translate(-50px,-50px)';
+        }
+
+        function drawBoard() {
+            squaresLayer.textContent = '';
+            for (var rank = 7; rank >= 0; rank--) {
+                for (var file = 0; file < 8; file++) {
+                    var index = fromVisual(file, rank);
+                    squaresLayer.appendChild(el('rect', {
+                        'class': 'cg-square ' + ((file + rank) % 2 === 0 ? 'dark' : 'light'),
+                        x: xOf(sq(file, rank)), y: yOf(sq(file, rank)),
+                        width: SIZE, height: SIZE, 'data-sq': index
+                    }));
+                }
+            }
+            var files = flipped ? 'hgfedcba' : 'abcdefgh';
+            for (var f = 0; f < 8; f++) {
+                var label = el('text', {
+                    x: xOf(sq(f, 0)) + SIZE / 2, y: 395,
+                    'class': 'cg-coord', 'text-anchor': 'middle'
+                });
+                label.textContent = files.charAt(f);
+                squaresLayer.appendChild(label);
+            }
+            for (var r = 0; r < 8; r++) {
+                var rankLabel = el('text', { x: 7, y: yOf(sq(0, r)) + SIZE / 2 + 3, 'class': 'cg-coord' });
+                rankLabel.textContent = String(flipped ? r + 1 : 8 - r);
+                squaresLayer.appendChild(rankLabel);
+            }
+        }
+
+        function buildPieces() {
+            piecesLayer.textContent = '';
+            pieceEls = {};
+            for (var i = 0; i < 128; i++) {
+                if (i & 0x88 || !state.board[i]) continue;
+                var code = state.board[i];
+                var id = ++pieceSeq;
+                var group = el('g', {
+                    'class': 'cg-piece ' + (colorOf(code) === 'w' ? 'white' : 'black'),
+                    'data-sq': i
+                });
+                group.appendChild(el('use', { href: '#piece-' + code.toLowerCase(), width: 100, height: 100 }));
+                piecesLayer.appendChild(group);
+                pieceEls[id] = { el: group, sq: i, type: code.toUpperCase(), color: colorOf(code) };
+            }
+            syncPieces();
+        }
+
+        function syncPieces() {
+            for (var id in pieceEls) {
+                var piece = pieceEls[id];
+                piece.el.style.transform = transformFor(piece.sq);
+                piece.el.setAttribute('data-sq', piece.sq);
+            }
+        }
+
+        function pieceAt(index) {
+            for (var id in pieceEls) if (pieceEls[id].sq === index) return pieceEls[id];
+            return null;
+        }
+
+        function drawMarkers() {
+            markersLayer.textContent = '';
+            var vCursor = toVisual(cursor);
+            cursorLayer.textContent = '';
+            cursorLayer.appendChild(el('rect', {
+                'class': 'cg-cursor', x: xOf(vCursor), y: yOf(vCursor), width: SIZE, height: SIZE
+            }));
+            if (selected === null || finished || thinking) return;
+            var vSelected = toVisual(selected);
+            markersLayer.appendChild(el('rect', {
+                'class': 'cg-selected', x: xOf(vSelected), y: yOf(vSelected), width: SIZE, height: SIZE
+            }));
+            legalForSelection.forEach(function (move) {
+                var v = toVisual(move.to);
+                var capture = state.board[move.to] || move.enPassant;
+                if (capture) {
+                    markersLayer.appendChild(el('circle', {
+                        cx: xOf(v) + SIZE / 2, cy: yOf(v) + SIZE / 2, r: SIZE * .36,
+                        fill: 'none', stroke: '#b89b62', 'stroke-width': 3
+                    }));
+                } else {
+                    markersLayer.appendChild(el('circle', {
+                        cx: xOf(v) + SIZE / 2, cy: yOf(v) + SIZE / 2, r: SIZE * .13,
+                        'class': 'cg-target'
+                    }));
+                }
+            });
+        }
+
+        function say(message) { if (refs.status) refs.status.textContent = message; }
+
+        function renderMoves() {
+            if (!refs.moves) return;
+            refs.moves.textContent = '';
+            for (var i = 0; i < history.length; i += 2) {
+                var item = document.createElement('li');
+                var num = document.createElement('span');
+                num.className = 'move-index';
+                num.textContent = String(i / 2 + 1) + '.';
+                item.appendChild(num);
+                var white = document.createElement('span');
+                white.textContent = history[i] ? history[i].notation : '';
+                item.appendChild(white);
+                var black = document.createElement('span');
+                black.textContent = history[i + 1] ? history[i + 1].notation : '';
+                item.appendChild(black);
+                refs.moves.appendChild(item);
+            }
+            if (refs.moves.parentElement) refs.moves.parentElement.scrollTop = refs.moves.parentElement.scrollHeight;
+        }
+
+        function renderCaptured() {
+            if (!refs.captured) return;
+            var white = '', black = '';
+            history.forEach(function (entry) {
+                if (!entry.captured) return;
+                var symbol = CAPTURED_SYMBOL[entry.captured.toUpperCase()] || '';
+                if (entry.mover === 'w') white += symbol;
+                else black += symbol;
+            });
+            refs.captured.textContent = '';
+            [['You', white], ['Engine', black]].forEach(function (pair) {
+                var row = document.createElement('div');
+                row.className = 'captured-row';
+                var label = document.createElement('span');
+                label.textContent = pair[0];
+                var pieces = document.createElement('span');
+                pieces.className = 'captured-pieces';
+                pieces.textContent = pair[1];
+                row.appendChild(label);
+                row.appendChild(pieces);
+                refs.captured.appendChild(row);
+            });
+        }
+
+        function describeMove(move, wasCapture) {
+            var piece = state.board[move.to];
+            var letter = piece ? piece.toUpperCase() : '';
+            if (move.castle) return move.castle === 'K' ? 'O-O' : 'O-O-O';
+            var prefix = letter === 'P' ? '' : letter;
+            return prefix + (wasCapture ? 'x' : '') + nameOf(move.to) + (move.promo ? '=' + move.promo.toUpperCase() : '');
+        }
+
+        function positionStatus() {
+            var replies = legalMoves(state);
+            var inCheck = attacked(state.board, state.kings[state.side], other(state.side));
+            if (!replies.length) {
+                finished = true;
+                return inCheck
+                    ? 'Checkmate — ' + (other(state.side) === 'w' ? 'you win.' : 'the engine wins.')
+                    : 'Stalemate — the game is drawn.';
+            }
+            return (state.side === 'w' ? 'White' : 'Black') + ' to move.' + (inCheck ? ' Check!' : '');
+        }
+
+        function commit(move) {
+            var mover = state.side;
+            var victim = state.board[move.to];
+            if (move.enPassant) victim = state.board[move.to + (mover === 'w' ? -16 : 16)];
+            var captured = victim ? victim.toUpperCase() : null;
+            var moving = pieceAt(move.from);
+            var undo = apply(state, move);
+
+            if (move.enPassant) {
+                var epVictim = pieceAt(move.to + (mover === 'w' ? -16 : 16));
+                if (epVictim) { epVictim.el.remove(); delete pieceEls[Object.keys(pieceEls).find(function (k) { return pieceEls[k] === epVictim; })]; }
+            } else if (victim) {
+                var taken = pieceAt(move.to);
+                if (taken) { taken.el.remove(); delete pieceEls[Object.keys(pieceEls).find(function (k) { return pieceEls[k] === taken; })]; }
+            }
+            if (moving) {
+                moving.sq = move.to;
+                if (move.promo) {
+                    moving.type = move.promo.toUpperCase();
+                    var use = moving.el.querySelector('use');
+                    if (use) use.setAttribute('href', '#piece-' + move.promo);
+                }
+            }
+            if (move.castle && moving) {
+                var base = mover === 'w' ? 0 : 112;
+                var rookFrom = move.castle === 'K' ? base + 7 : base;
+                var rookTo = move.castle === 'K' ? base + 5 : base + 3;
+                var rook = pieceAt(rookFrom);
+                if (rook) rook.sq = rookTo;
+            }
+
+            selected = null;
+            legalForSelection = [];
+            pendingPromotion = null;
+            if (refs.promo) refs.promo.hidden = true;
+            cursor = move.to;
+            syncPieces();
+            drawMarkers();
+
+            var notation = describeMove(move, !!captured);
+            var replies = legalMoves(state);
+            var inCheck = attacked(state.board, state.kings[state.side], mover);
+            if (!replies.length) notation += inCheck ? '#' : '';
+            else if (inCheck) notation += '+';
+            history.push({ move: move, undo: undo, notation: notation, mover: mover, captured: captured });
+
+            renderMoves();
+            renderCaptured();
+            say(positionStatus());
+            drawMarkers();
+
+            if (!finished && state.side === AI_COLOR) scheduleAI();
+        }
+
+        function evaluate(stateToScore) {
+            var score = 0;
+            for (var i = 0; i < 128; i++) {
+                if (i & 0x88 || !stateToScore.board[i]) continue;
+                var code = stateToScore.board[i];
+                var type = code.toUpperCase();
+                var value = PIECE_VALUE[type] || 0;
+                var file = i & 15, rank = i >> 4;
+                var central = (file >= 3 && file <= 4) && (rank >= 3 && rank <= 4);
+                if (central && (type === 'P' || type === 'N')) value += 12;
+                score += colorOf(code) === 'w' ? value : -value;
+            }
+            return stateToScore.side === 'w' ? score : -score;
+        }
+
+        function search(depth, alpha, beta) {
+            var moves = legalMoves(state);
+            if (!moves.length) {
+                if (attacked(state.board, state.kings[state.side], other(state.side))) return { score: -100000 - depth };
+                return { score: 0 };
+            }
+            if (depth === 0) return { score: evaluate(state) };
+
+            moves.sort(function (a, b) {
+                var av = state.board[a.to] ? PIECE_VALUE[state.board[a.to].toUpperCase()] : 0;
+                var bv = state.board[b.to] ? PIECE_VALUE[state.board[b.to].toUpperCase()] : 0;
+                return bv - av;
+            });
+
+            var best = null;
+            for (var i = 0; i < moves.length; i++) {
+                var undo = apply(state, moves[i]);
+                var result = search(depth - 1, -beta, -alpha);
+                var score = -result.score;
+                revert(state, undo);
+                if (!best || score > best.score) best = { score: score, move: moves[i] };
+                if (score > alpha) alpha = score;
+                if (alpha >= beta) break;
+            }
+            return best;
+        }
+
+        function scheduleAI() {
+            if (finished) return;
+            var token = ++aiToken;
+            thinking = true;
+            say('Engine is thinking…');
+            setTimeout(function () {
+                if (token !== aiToken || finished) { thinking = false; return; }
+                var depth = refs.level && refs.level.value === 'easy' ? 2 : 3;
+                var best = search(depth, -Infinity, Infinity);
+                thinking = false;
+                if (best && best.move) commit(best.move);
+            }, 220);
+        }
+
+        function reset() {
+            aiToken++;
+            state = fromFEN(START_FEN);
+            history = [];
+            selected = null;
+            legalForSelection = [];
+            pendingPromotion = null;
+            finished = false;
+            thinking = false;
+            flipped = false;
+            cursor = sq(4, 1);
+            if (refs.promo) refs.promo.hidden = true;
+            drawBoard();
+            buildPieces();
+            renderMoves();
+            renderCaptured();
+            say('White to move. You are playing white.');
+            drawMarkers();
+        }
+
+        function undo() {
+            aiToken++;
+            thinking = false;
+            var steps = history.length && history[history.length - 1].mover === AI_COLOR ? 2 : 1;
+            if (steps > history.length) steps = history.length;
+            for (var i = 0; i < steps; i++) {
+                var entry = history.pop();
+                if (entry) revert(state, entry.undo);
+            }
+            selected = null;
+            legalForSelection = [];
+            pendingPromotion = null;
+            finished = false;
+            if (refs.promo) refs.promo.hidden = true;
+            if (history.length) cursor = history[history.length - 1].move.to;
+            else cursor = sq(4, 1);
+            buildPieces();
+            renderMoves();
+            renderCaptured();
+            say(steps === 2 ? 'Move retracted. White to move.' : 'White to move.');
+            drawMarkers();
+        }
+
+        function handle(index) {
+            if (thinking || finished || state.side === AI_COLOR) return;
+            cursor = index;
+            if (pendingPromotion) return;
+            if (selected !== null) {
+                var move = null;
+                for (var i = 0; i < legalForSelection.length; i++) {
+                    if (legalForSelection[i].to === index) { move = legalForSelection[i]; break; }
+                }
+                if (move) {
+                    if (move.promo) {
+                        pendingPromotion = { from: move.from, to: move.to };
+                        if (refs.promo) refs.promo.hidden = false;
+                        say('Choose a promotion piece.');
+                        return;
+                    }
+                    commit(move);
+                    return;
+                }
+                var own = pieceAt(index);
+                if (own && own.color === state.side) { select(index); return; }
+                selected = null;
+                legalForSelection = [];
+                say('White to move.');
+                drawMarkers();
+                return;
+            }
+            var piece = pieceAt(index);
+            if (piece && piece.color === state.side) select(index);
+            else say('Select one of your pieces.');
+            drawMarkers();
+        }
+
+        function select(index) {
+            var moves = legalMoves(state).filter(function (m) { return m.from === index; });
+            if (!moves.length) { say('No legal moves from ' + nameOf(index) + '.'); return; }
+            selected = index;
+            legalForSelection = moves;
+            say(nameOf(index) + ' selected — ' + moves.length + ' legal ' + (moves.length === 1 ? 'move' : 'moves') + '.');
+            drawMarkers();
+        }
+
+        root.addEventListener('click', function (event) {
+            var target = event.target.closest ? event.target.closest('[data-sq]') : null;
+            if (target) handle(parseInt(target.getAttribute('data-sq'), 10));
+        });
+
+        root.addEventListener('keydown', function (event) {
+            var v = toVisual(cursor);
+            var file = v & 15, rank = v >> 4;
+            var handled = true;
+            switch (event.key) {
+                case 'ArrowLeft': file = Math.max(0, file - 1); break;
+                case 'ArrowRight': file = Math.min(7, file + 1); break;
+                case 'ArrowUp': rank = Math.min(7, rank + 1); break;
+                case 'ArrowDown': rank = Math.max(0, rank - 1); break;
+                case 'Enter':
+                case ' ': handle(cursor); break;
+                default: handled = false;
+            }
+            if (!handled) return;
+            event.preventDefault();
+            if (event.key !== 'Enter' && event.key !== ' ') {
+                cursor = fromVisual(file, rank);
+                drawMarkers();
+                say(nameOf(cursor) + '. Press Enter to select or move.');
+            }
+        });
+
+        if (refs.promo) {
+            refs.promo.querySelectorAll('[data-promo]').forEach(function (button) {
+                button.addEventListener('click', function () {
+                    if (!pendingPromotion) return;
+                    var choice = button.getAttribute('data-promo');
+                    var move = legalForSelection.filter(function (m) {
+                        return m.from === pendingPromotion.from && m.to === pendingPromotion.to && m.promo === choice;
+                    })[0];
+                    pendingPromotion = null;
+                    refs.promo.hidden = true;
+                    if (move) commit(move);
+                });
+            });
+        }
+        if (refs.newGame) refs.newGame.addEventListener('click', reset);
+        if (refs.undo) refs.undo.addEventListener('click', undo);
+        if (refs.flip) refs.flip.addEventListener('click', function () {
+            flipped = !flipped;
+            drawBoard();
+            syncPieces();
+            drawMarkers();
+        });
+
+        drawBoard();
+        reset();
+    }
+
     window.ChessAtelier = {
         init: initBoard,
+        initGame: initGame,
         engine: {
             fromFEN: fromFEN,
             legalMoves: legalMoves,

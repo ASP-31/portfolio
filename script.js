@@ -164,6 +164,17 @@
                 document.getElementById('puzzle-side'),
                 document.getElementById('chess-reset')
             );
+
+            window.ChessAtelier.initGame(document.getElementById('chess-game'), {
+                status: document.getElementById('game-status'),
+                moves: document.getElementById('game-moves'),
+                captured: document.getElementById('game-captured'),
+                promo: document.getElementById('promo-picker'),
+                newGame: document.getElementById('game-new'),
+                undo: document.getElementById('game-undo'),
+                flip: document.getElementById('game-flip'),
+                level: document.getElementById('game-level')
+            });
         }
     }
 
