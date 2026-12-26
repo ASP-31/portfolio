@@ -87,6 +87,8 @@
             if (open) {
                 var first = nav.querySelector('a');
                 if (first) first.focus();
+            } else {
+                toggle.focus();
             }
         }
         function isOpen() { return toggle.getAttribute('aria-expanded') === 'true'; }
@@ -101,7 +103,6 @@
             if (!isOpen()) return;
             if (event.key === 'Escape') {
                 setOpen(false);
-                toggle.focus();
             } else if (event.key === 'Tab') {
                 var focusable = [toggle].concat(Array.prototype.slice.call(nav.querySelectorAll('a')));
                 var first = focusable[0];
@@ -148,11 +149,113 @@
         });
     }
 
+    /* ---------- Theme toggle ---------- */
+    function initTheme() {
+        var root = document.documentElement;
+        var toggle = document.getElementById('theme-toggle');
+        if (!toggle) return;
+        var meta = document.querySelector('meta[name="theme-color"]');
+
+        function apply(theme) {
+            var light = theme === 'light';
+            if (light) root.setAttribute('data-theme', 'light');
+            else root.removeAttribute('data-theme');
+            var label = light ? 'Switch to dark theme' : 'Switch to light theme';
+            toggle.setAttribute('aria-label', label);
+            toggle.setAttribute('title', label);
+            if (meta) meta.setAttribute('content', light ? '#f4efe4' : '#111210');
+        }
+
+        var stored = null;
+        try { stored = localStorage.getItem('asp-theme'); } catch (e) {}
+        apply(stored === 'light' ? 'light' : 'dark');
+
+        toggle.addEventListener('click', function () {
+            var next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+            apply(next);
+            try { localStorage.setItem('asp-theme', next); } catch (e) {}
+        });
+    }
+
+    /* ---------- GitHub activity heatmap ---------- */
+    function initActivity() {
+        var grid = document.getElementById('heatmap-grid');
+        var months = document.getElementById('heatmap-months');
+        var count = document.getElementById('activity-count');
+        if (!grid || !months || !count || !window.fetch) return;
+
+        var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        var DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+        function render(data, total) {
+            if (!Array.isArray(data) || !data.length) return;
+            if (!DATE_RE.test(data[0].date) || !DATE_RE.test(data[data.length - 1].date)) return;
+            var first = new Date(data[0].date + 'T00:00:00Z');
+            var last = new Date(data[data.length - 1].date + 'T00:00:00Z');
+            if (isNaN(first.getTime()) || isNaN(last.getTime())) return;
+
+            var pad = (7 - (data.length % 7)) % 7;
+            var weeks = (data.length + pad) / 7;
+            var html = '';
+            var active = 0;
+            var i;
+            for (i = 0; i < data.length; i++) {
+                var day = data[i];
+                if (!day || !DATE_RE.test(day.date)) return;
+                var date = new Date(day.date + 'T00:00:00Z');
+                if (isNaN(date.getTime())) return;
+                var n = typeof day.count === 'number' && isFinite(day.count) ? Math.max(0, Math.round(day.count)) : 0;
+                var level = Math.max(0, Math.min(4, day.level | 0));
+                var unit = n === 1 ? ' contribution' : ' contributions';
+                if (n > 0) active++;
+                html += '<i class="hm hm-' + level + '" title="' + MONTHS[date.getUTCMonth()] + ' ' +
+                    date.getUTCDate() + ': ' + n + unit + '"></i>';
+            }
+            for (i = 0; i < pad; i++) html += '<i class="hm hm-empty"></i>';
+
+            var labels = '';
+            var lastCol = -99;
+            for (var col = 0; col < weeks; col++) {
+                var hit = null;
+                for (var row = 0; row < 7; row++) {
+                    var probe = new Date(first.getTime());
+                    probe.setUTCDate(probe.getUTCDate() + col * 7 + row);
+                    if (probe > last) break;
+                    if (probe.getUTCDate() === 1) hit = probe.getUTCMonth();
+                }
+                if (hit !== null && col - lastCol >= 3) {
+                    labels += '<span style="grid-column:' + (col + 1) + ' / span 3">' + MONTHS[hit] + '</span>';
+                    lastCol = col;
+                }
+            }
+
+            months.style.gridTemplateColumns = 'repeat(' + weeks + ', minmax(0, 1fr))';
+            months.innerHTML = labels;
+            grid.innerHTML = html;
+            count.textContent = String(total);
+            grid.setAttribute('aria-label', 'GitHub contribution heatmap for ASP-31 over the last year: ' +
+                total + ' contributions across ' + active + ' active days.');
+        }
+
+        fetch('https://github-contributions-api.jogruber.de/v4/ASP-31?y=last')
+            .then(function (response) { return response.ok ? response.json() : null; })
+            .then(function (payload) {
+                if (!payload || !Array.isArray(payload.contributions)) return;
+                var totals = payload.total;
+                var total = typeof totals === 'number' ? totals : (totals && totals.lastYear);
+                if (typeof total !== 'number') return;
+                render(payload.contributions, total);
+            })
+            .catch(function () { /* keep the pre-rendered heatmap */ });
+    }
+
     function init() {
         buildHeroArt();
         initReveals();
         initNavigation();
+        initTheme();
         initActiveLinks();
+        initActivity();
 
         var year = document.getElementById('year');
         if (year) year.textContent = String(new Date().getFullYear());
@@ -164,17 +267,6 @@
                 document.getElementById('puzzle-side'),
                 document.getElementById('chess-reset')
             );
-
-            window.ChessAtelier.initGame(document.getElementById('chess-game'), {
-                status: document.getElementById('game-status'),
-                moves: document.getElementById('game-moves'),
-                captured: document.getElementById('game-captured'),
-                promo: document.getElementById('promo-picker'),
-                newGame: document.getElementById('game-new'),
-                undo: document.getElementById('game-undo'),
-                flip: document.getElementById('game-flip'),
-                level: document.getElementById('game-level')
-            });
         }
     }
 
